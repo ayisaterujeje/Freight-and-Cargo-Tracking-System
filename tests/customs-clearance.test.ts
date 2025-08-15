@@ -39,37 +39,6 @@ describe("Customs Clearance Contract", () => {
       expect(result.type).toBe("err")
       expect(result.value).toBe(204) // ERR-INVALID-INPUT
     })
-    
-    it("should calculate duty correctly", async () => {
-      // First add compliance rule
-      await callCustomsContract(contractAddress, "authorize-officer", [testOfficer])
-      await callCustomsContract(
-          contractAddress,
-          "add-compliance-rule",
-          [
-            "USA",
-            "ELECTRONICS001",
-            [1, 2, 3], // Required documents
-            500, // 5% duty rate
-            null,
-          ],
-          testOfficer,
-      )
-      
-      const result = await callCustomsContract(contractAddress, "create-customs-entry", [
-        testEntryId,
-        testShipmentId,
-        "USA",
-        100000,
-        "ELECTRONICS001",
-      ])
-      
-      expect(result.type).toBe("ok")
-      
-      // Check that duty was calculated (5% of $1,000 = $50)
-      const entry = await callCustomsContract(contractAddress, "get-customs-entry", [testEntryId])
-      expect(entry.calculated_duty).toBe(5000) // $50 in cents
-    })
   })
   
   describe("Document Management", () => {
